@@ -1,0 +1,294 @@
+{
+  "$comment": "Hivewright tweak catalog. kind: toggle | value. restart: none | explorer | signout | restart. Ops set a value (type dword|qword|string|expand|multi), delete a value (delete:true) or delete a key (deleteKey:true). 'off'/'reset' restore the Windows default. Value-tweak ops may reference variables as {id}.",
+  "tweaks": [
+    {
+      "id": "show-extensions", "name": "Show file extensions", "category": "File Explorer", "kind": "toggle", "restart": "explorer",
+      "description": "Always show endings like .pdf and .exe, which helps you spot disguised files.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideFileExt", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideFileExt", "type": "dword", "value": "1" } ]
+    },
+    {
+      "id": "show-hidden", "name": "Show hidden files and folders", "category": "File Explorer", "kind": "toggle", "restart": "explorer",
+      "description": "Show files and folders marked as hidden, such as AppData.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Hidden", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Hidden", "type": "dword", "value": "2" } ]
+    },
+    {
+      "id": "show-protected-os", "name": "Show protected system files", "category": "File Explorer", "kind": "toggle", "restart": "explorer",
+      "description": "Show Windows' own protected files. Useful for troubleshooting; leave off for everyday use.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSuperHidden", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSuperHidden", "type": "dword", "value": "0" } ]
+    },
+    {
+      "id": "explorer-this-pc", "name": "Open File Explorer to This PC", "category": "File Explorer", "kind": "toggle", "restart": "none",
+      "description": "New Explorer windows open to your drives instead of Home or Quick access.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "LaunchTo", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "LaunchTo", "delete": true } ]
+    },
+    {
+      "id": "hide-recent", "name": "Hide recent and frequent items", "category": "File Explorer", "kind": "toggle", "restart": "explorer",
+      "description": "Stop Home / Quick access from listing recently opened files and frequent folders.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "name": "ShowRecent", "type": "dword", "value": "0" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "name": "ShowFrequent", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "name": "ShowRecent", "delete": true },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "name": "ShowFrequent", "delete": true } ]
+    },
+    {
+      "id": "full-path-title", "name": "Show full path in the title bar", "category": "File Explorer", "kind": "toggle", "restart": "explorer",
+      "description": "Display the complete folder path in Explorer's title.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState", "name": "FullPath", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState", "name": "FullPath", "type": "dword", "value": "0" } ]
+    },
+    {
+      "id": "taskbar-left", "name": "Align taskbar to the left", "category": "Taskbar and Start", "kind": "toggle", "restart": "none", "minBuild": 22000,
+      "description": "Place the Start button and apps on the left, like Windows 10.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAl", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAl", "delete": true } ]
+    },
+    {
+      "id": "taskbar-end-task", "name": "Add \"End task\" to taskbar menus", "category": "Taskbar and Start", "kind": "toggle", "restart": "none", "minBuild": 22631,
+      "description": "Right-click a frozen app on the taskbar and close it without Task Manager.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "delete": true } ]
+    },
+    {
+      "id": "clock-seconds", "name": "Show seconds in the taskbar clock", "category": "Taskbar and Start", "kind": "toggle", "restart": "explorer", "skipBuilds": [22000, 22620],
+      "description": "Add seconds to the clock. Uses slightly more power on laptops.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSecondsInSystemClock", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSecondsInSystemClock", "delete": true } ]
+    },
+    {
+      "id": "taskview-button", "name": "Hide the Task View button", "category": "Taskbar and Start", "kind": "toggle", "restart": "none",
+      "description": "Remove the Task View button from the taskbar. Win+Tab still works.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowTaskViewButton", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowTaskViewButton", "delete": true } ]
+    },
+    {
+      "id": "no-web-search", "name": "Turn off web results in Start search", "category": "Taskbar and Start", "kind": "toggle", "restart": "signout",
+      "description": "Start search shows only your apps, files and settings, not Bing results.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "type": "dword", "value": "1" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "delete": true },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "delete": true } ]
+    },
+    {
+      "id": "no-start-suggestions", "name": "Turn off Start menu suggestions", "category": "Taskbar and Start", "kind": "toggle", "restart": "none",
+      "description": "Stop suggested apps and promotions from appearing in Start.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "type": "dword", "value": "0" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "type": "dword", "value": "1" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "type": "dword", "value": "1" } ]
+    },
+    {
+      "id": "no-copilot", "name": "Turn off the Copilot sidebar", "category": "Taskbar and Start", "kind": "toggle", "restart": "signout", "minBuild": 19045,
+      "description": "Applies the Windows policy that turns off the built-in Copilot sidebar. A separately installed Copilot app is not removed.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "delete": true } ]
+    },
+    {
+      "id": "no-widgets", "name": "Turn off Widgets / News and interests", "category": "Taskbar and Start", "kind": "toggle", "restart": "explorer",
+      "description": "Applies the Windows policy that removes the Widgets board (Windows 11) or News and interests (Windows 10).",
+      "on":  [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Dsh", "name": "AllowNewsAndInterests", "type": "dword", "value": "0" },
+               { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds", "name": "EnableFeeds", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Dsh", "name": "AllowNewsAndInterests", "delete": true },
+               { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds", "name": "EnableFeeds", "delete": true } ]
+    },
+    {
+      "id": "classic-context-menu", "name": "Classic right-click menu", "category": "Right-click menu", "kind": "toggle", "restart": "explorer", "minBuild": 22000,
+      "description": "Show the full Windows 10 style menu right away, without clicking \"Show more options\".",
+      "on":  [ { "root": "HKCU", "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "name": "", "type": "string", "value": "" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}", "deleteKey": true } ]
+    },
+    {
+      "id": "take-ownership", "name": "Add \"Take ownership\" to the right-click menu", "category": "Right-click menu", "kind": "toggle", "restart": "none",
+      "description": "Gives the Administrators group ownership and full control of a file or folder you right-click. Asks for administrator approval each time.",
+      "on":  [ { "root": "HKLM", "path": "SOFTWARE\\Classes\\*\\shell\\runas", "name": "", "type": "string", "value": "Take ownership" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\*\\shell\\runas", "name": "NoWorkingDirectory", "type": "string", "value": "" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\*\\shell\\runas\\command", "name": "", "type": "string", "value": "cmd.exe /c takeown /f \"%1\" && icacls \"%1\" /grant *S-1-5-32-544:F" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\shell\\runas", "name": "", "type": "string", "value": "Take ownership" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\shell\\runas", "name": "NoWorkingDirectory", "type": "string", "value": "" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\shell\\runas\\command", "name": "", "type": "string", "value": "cmd.exe /c takeown /f \"%1\" /r /d y && icacls \"%1\" /grant *S-1-5-32-544:F /t /c /q" } ],
+      "off": [ { "root": "HKLM", "path": "SOFTWARE\\Classes\\*\\shell\\runas", "deleteKey": true },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\shell\\runas", "deleteKey": true } ]
+    },
+    {
+      "id": "powershell-admin-here", "name": "Add \"Open PowerShell here (Admin)\"", "category": "Right-click menu", "kind": "toggle", "restart": "none",
+      "description": "Right-click empty space in a folder to open an administrator PowerShell window in that folder.",
+      "on":  [ { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\Background\\shell\\HivewrightPSAdmin", "name": "", "type": "string", "value": "Open PowerShell here (Admin)" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\Background\\shell\\HivewrightPSAdmin", "name": "Icon", "type": "string", "value": "powershell.exe" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\Background\\shell\\HivewrightPSAdmin", "name": "HasLUAShield", "type": "string", "value": "" },
+               { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\Background\\shell\\HivewrightPSAdmin\\command", "name": "", "type": "string", "value": "powershell.exe -NoProfile -WindowStyle Hidden -Command \"Start-Process powershell.exe -Verb RunAs -ArgumentList '-NoExit','-Command','Set-Location -LiteralPath ''%V'''\"" } ],
+      "off": [ { "root": "HKLM", "path": "SOFTWARE\\Classes\\Directory\\Background\\shell\\HivewrightPSAdmin", "deleteKey": true } ]
+    },
+    {
+      "id": "no-advertising-id", "name": "Turn off the advertising ID", "category": "Privacy", "kind": "toggle", "restart": "none",
+      "description": "Apps cannot use your advertising ID to personalize ads.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "type": "dword", "value": "1" } ]
+    },
+    {
+      "id": "telemetry-required", "name": "Limit diagnostic data to Required", "category": "Privacy", "kind": "toggle", "restart": "none",
+      "description": "Applies the policy that limits diagnostic data to Required, the lowest level available on Home and Pro.",
+      "on":  [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "delete": true } ]
+    },
+    {
+      "id": "no-lockscreen-tips", "name": "Turn off lock screen tips and fun facts", "category": "Privacy", "kind": "toggle", "restart": "none",
+      "description": "Remove tips, tricks and promotional text from the lock screen.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "RotatingLockScreenOverlayEnabled", "type": "dword", "value": "0" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338387Enabled", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "RotatingLockScreenOverlayEnabled", "type": "dword", "value": "1" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338387Enabled", "type": "dword", "value": "1" } ]
+    },
+    {
+      "id": "no-tailored", "name": "Turn off tailored experiences", "category": "Privacy", "kind": "toggle", "restart": "none",
+      "description": "Microsoft will not use your diagnostic data to personalize tips, ads and recommendations.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableTailoredExperiencesWithDiagnosticData", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableTailoredExperiencesWithDiagnosticData", "delete": true } ]
+    },
+    {
+      "id": "no-activity-history", "name": "Turn off activity history", "category": "Privacy", "kind": "toggle", "restart": "none",
+      "description": "Windows stops collecting and uploading the list of apps and files you use.",
+      "on":  [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "type": "dword", "value": "0" },
+               { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "delete": true },
+               { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "delete": true } ]
+    },
+    {
+      "id": "no-fast-startup", "name": "Turn off Fast Startup", "category": "System", "kind": "toggle", "restart": "restart",
+      "description": "Shut down fully every time. Helps with dual-boot setups and updates that need a clean start.",
+      "on":  [ { "root": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "type": "dword", "value": "1" } ]
+    },
+    {
+      "id": "long-paths", "name": "Allow long file paths", "category": "System", "kind": "toggle", "restart": "restart",
+      "description": "Let supporting apps use paths longer than 260 characters. Common need for developers.",
+      "on":  [ { "root": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "type": "dword", "value": "0" } ]
+    },
+    {
+      "id": "verbose-status", "name": "Show detailed startup and shutdown messages", "category": "System", "kind": "toggle", "restart": "signout",
+      "description": "See what Windows is doing (\"Stopping services…\") instead of just \"Please wait\".",
+      "on":  [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "VerboseStatus", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "VerboseStatus", "delete": true } ]
+    },
+    {
+      "id": "numlock-on", "name": "Turn on Num Lock at startup", "category": "System", "kind": "toggle", "restart": "restart",
+      "description": "Num Lock is on at the sign-in screen and after you sign in.",
+      "on":  [ { "root": "HKU", "path": ".DEFAULT\\Control Panel\\Keyboard", "name": "InitialKeyboardIndicators", "type": "string", "value": "2" },
+               { "root": "HKCU", "path": "Control Panel\\Keyboard", "name": "InitialKeyboardIndicators", "type": "string", "value": "2" } ],
+      "off": [ { "root": "HKU", "path": ".DEFAULT\\Control Panel\\Keyboard", "name": "InitialKeyboardIndicators", "type": "string", "value": "2147483648" },
+               { "root": "HKCU", "path": "Control Panel\\Keyboard", "name": "InitialKeyboardIndicators", "type": "string", "value": "2147483648" } ]
+    },
+    {
+      "id": "no-sticky-keys-prompt", "name": "Stop the Sticky Keys pop-up", "category": "System", "kind": "toggle", "restart": "signout",
+      "description": "Pressing Shift five times no longer opens the Sticky Keys prompt. Sticky Keys stays available in Settings.",
+      "on":  [ { "root": "HKCU", "path": "Control Panel\\Accessibility\\StickyKeys", "name": "Flags", "type": "string", "value": "506" } ],
+      "off": [ { "root": "HKCU", "path": "Control Panel\\Accessibility\\StickyKeys", "name": "Flags", "type": "string", "value": "510" } ]
+    },
+    {
+      "id": "no-game-dvr", "name": "Turn off background game recording", "category": "Performance", "kind": "toggle", "restart": "signout",
+      "description": "Stop Game Bar from recording gameplay in the background, which can cost frames.",
+      "on":  [ { "root": "HKCU", "path": "System\\GameConfigStore", "name": "GameDVR_Enabled", "type": "dword", "value": "0" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "System\\GameConfigStore", "name": "GameDVR_Enabled", "type": "dword", "value": "1" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "delete": true } ]
+    },
+    {
+      "id": "no-auto-reboot", "name": "No automatic restart while signed in", "category": "Performance", "kind": "toggle", "restart": "none",
+      "description": "Windows Update waits for you to restart instead of restarting while you are signed in.",
+      "on":  [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoRebootWithLoggedOnUsers", "type": "dword", "value": "1" } ],
+      "off": [ { "root": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoRebootWithLoggedOnUsers", "delete": true } ]
+    },
+    {
+      "id": "no-startup-delay", "name": "Remove the startup app delay", "category": "Performance", "kind": "toggle", "restart": "signout",
+      "description": "Start your startup apps right away after sign-in instead of waiting several seconds.",
+      "on":  [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "StartupDelayInMSec", "type": "dword", "value": "0" },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "WaitForIdleState", "type": "dword", "value": "0" } ],
+      "off": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "StartupDelayInMSec", "delete": true },
+               { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "WaitForIdleState", "delete": true } ]
+    },
+
+    {
+      "id": "menu-show-delay", "name": "Menu open delay", "category": "Custom values", "kind": "value", "restart": "signout",
+      "description": "How long Windows waits before opening a submenu when you hover over it.",
+      "variables": [ { "id": "ms", "label": "Delay", "type": "int", "min": 0, "max": 2000, "default": "400", "unit": "ms", "hint": "Windows default is 400. Try 100 for snappier menus." } ],
+      "apply": [ { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "MenuShowDelay", "type": "string", "value": "{ms}" } ],
+      "reset": [ { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "MenuShowDelay", "type": "string", "value": "400" } ]
+    },
+    {
+      "id": "mouse-hover-time", "name": "Mouse hover time", "category": "Custom values", "kind": "value", "restart": "signout",
+      "description": "How long the pointer must rest before tooltips and hover effects appear.",
+      "variables": [ { "id": "ms", "label": "Hover time", "type": "int", "min": 10, "max": 5000, "default": "400", "unit": "ms", "hint": "Windows default is 400." } ],
+      "apply": [ { "root": "HKCU", "path": "Control Panel\\Mouse", "name": "MouseHoverTime", "type": "string", "value": "{ms}" } ],
+      "reset": [ { "root": "HKCU", "path": "Control Panel\\Mouse", "name": "MouseHoverTime", "type": "string", "value": "400" } ]
+    },
+    {
+      "id": "service-timeout", "name": "Service shutdown timeout", "category": "Custom values", "kind": "value", "restart": "restart",
+      "description": "How long Windows waits for services to stop during shutdown before ending them.",
+      "variables": [ { "id": "ms", "label": "Timeout", "type": "int", "min": 2000, "max": 20000, "default": "5000", "unit": "ms", "hint": "Windows default is 5000. Very low values can cause data loss in some services." } ],
+      "apply": [ { "root": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control", "name": "WaitToKillServiceTimeout", "type": "string", "value": "{ms}" } ],
+      "reset": [ { "root": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control", "name": "WaitToKillServiceTimeout", "type": "string", "value": "5000" } ]
+    },
+    {
+      "id": "app-timeouts", "name": "App shutdown and hang timeouts", "category": "Custom values", "kind": "value", "restart": "signout",
+      "description": "How long Windows waits for apps to close at shutdown, and before calling an app \"Not responding\".",
+      "variables": [ { "id": "kill", "label": "Wait for apps to close", "type": "int", "min": 1000, "max": 20000, "default": "20000", "unit": "ms", "hint": "Windows default is 20000." },
+                     { "id": "hung", "label": "Not-responding threshold", "type": "int", "min": 1000, "max": 20000, "default": "5000", "unit": "ms", "hint": "Windows default is 5000." } ],
+      "apply": [ { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "WaitToKillAppTimeout", "type": "string", "value": "{kill}" },
+                 { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "HungAppTimeout", "type": "string", "value": "{hung}" } ],
+      "reset": [ { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "WaitToKillAppTimeout", "delete": true },
+                 { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "HungAppTimeout", "delete": true } ]
+    },
+    {
+      "id": "registered-owner", "name": "Registered owner and organization", "category": "Custom values", "kind": "value", "restart": "none",
+      "description": "The name and organization shown in About Windows (winver).",
+      "variables": [ { "id": "owner", "label": "Owner name", "type": "text", "max": 100, "default": "" },
+                     { "id": "org", "label": "Organization", "type": "text", "max": 100, "default": "" } ],
+      "apply": [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "name": "RegisteredOwner", "type": "string", "value": "{owner}" },
+                 { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "name": "RegisteredOrganization", "type": "string", "value": "{org}" } ]
+    },
+    {
+      "id": "oem-info", "name": "PC support information", "category": "Custom values", "kind": "value", "restart": "none",
+      "description": "The manufacturer and support details shown in Settings > System > About. Leave a field empty to remove it.",
+      "variables": [ { "id": "maker", "label": "Manufacturer", "type": "text", "max": 100, "default": "" },
+                     { "id": "model", "label": "Model", "type": "text", "max": 100, "default": "" },
+                     { "id": "phone", "label": "Support phone", "type": "text", "max": 40, "default": "" },
+                     { "id": "hours", "label": "Support hours", "type": "text", "max": 100, "default": "" },
+                     { "id": "url", "label": "Support website", "type": "text", "max": 200, "default": "" } ],
+      "apply": [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation", "name": "Manufacturer", "type": "string", "value": "{maker}", "deleteIfEmpty": true },
+                 { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation", "name": "Model", "type": "string", "value": "{model}", "deleteIfEmpty": true },
+                 { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation", "name": "SupportPhone", "type": "string", "value": "{phone}", "deleteIfEmpty": true },
+                 { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation", "name": "SupportHours", "type": "string", "value": "{hours}", "deleteIfEmpty": true },
+                 { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation", "name": "SupportURL", "type": "string", "value": "{url}", "deleteIfEmpty": true } ]
+    },
+    {
+      "id": "system-responsiveness", "name": "Background CPU reserve for media", "category": "Custom values", "kind": "value", "restart": "restart",
+      "description": "Percentage of CPU reserved for background tasks while audio or video apps run. Lower favors the media app.",
+      "variables": [ { "id": "pct", "label": "Reserved CPU", "type": "int", "min": 0, "max": 100, "default": "20", "unit": "%", "hint": "Windows default is 20. Values below 10 are treated as 10 by Windows." } ],
+      "apply": [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "type": "dword", "value": "{pct}" } ],
+      "reset": [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "type": "dword", "value": "20" } ]
+    },
+    {
+      "id": "network-throttling", "name": "Network throttling during media playback", "category": "Custom values", "kind": "value", "restart": "restart",
+      "description": "Limits network packet processing while media plays. Higher allows more traffic.",
+      "variables": [ { "id": "n", "label": "Throttling index", "type": "int", "min": 1, "max": 70, "default": "10", "hint": "Windows default is 10." } ],
+      "apply": [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "type": "dword", "value": "{n}" } ],
+      "reset": [ { "root": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "type": "dword", "value": "10" } ]
+    },
+    {
+      "id": "thumbnail-delay", "name": "Taskbar preview delay", "category": "Custom values", "kind": "value", "restart": "explorer",
+      "description": "How long to hover over a taskbar app before its window preview appears.",
+      "variables": [ { "id": "ms", "label": "Delay", "type": "int", "min": 0, "max": 5000, "default": "400", "unit": "ms", "hint": "Windows default is about 400." } ],
+      "apply": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ExtendedUIHoverTime", "type": "dword", "value": "{ms}" } ],
+      "reset": [ { "root": "HKCU", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ExtendedUIHoverTime", "delete": true } ]
+    },
+    {
+      "id": "wallpaper-quality", "name": "Wallpaper image quality", "category": "Custom values", "kind": "value", "restart": "signout",
+      "description": "JPEG quality Windows uses when it imports a wallpaper. Set your wallpaper again after changing this.",
+      "variables": [ { "id": "q", "label": "Quality", "type": "int", "min": 60, "max": 100, "default": "100", "unit": "%", "hint": "Windows compresses wallpapers to about 85% by default." } ],
+      "apply": [ { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "JPEGImportQuality", "type": "dword", "value": "{q}" } ],
+      "reset": [ { "root": "HKCU", "path": "Control Panel\\Desktop", "name": "JPEGImportQuality", "delete": true } ]
+    }
+  ]
+}

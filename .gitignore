@@ -1,0 +1,12 @@
+# Build output
+bin/
+obj/
+publish/
+*.user
+.vs/
+
+# Hivewright runtime data (settings, logs, registry backups) created next to the EXE
+HivewrightData/
+
+# Source zip used for transfer
+hivewright-src.zip

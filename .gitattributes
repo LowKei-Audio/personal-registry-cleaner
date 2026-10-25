@@ -1,0 +1,4 @@
+# Normalize line endings in the repo; Windows checkouts get CRLF automatically.
+* text=auto
+*.ico binary
+*.pdf binary

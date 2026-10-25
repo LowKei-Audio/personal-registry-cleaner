@@ -1,0 +1,34 @@
+<!-- Light palette. Every text/background pair used by the UI measures 7:1 or higher (WCAG AAA). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Bg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Surface" Color="#F3F5F8"/>
+    <SolidColorBrush x:Key="SurfaceAlt" Color="#E6EAF0"/>
+    <SolidColorBrush x:Key="Sidebar" Color="#EEF1F5"/>
+    <SolidColorBrush x:Key="SidebarSelected" Color="#DCE6F7"/>
+    <SolidColorBrush x:Key="CardBorder" Color="#C9D0DA"/>
+    <SolidColorBrush x:Key="InputBorder" Color="#6B7280"/>
+    <SolidColorBrush x:Key="Text" Color="#0B0F19"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#374151"/>
+    <SolidColorBrush x:Key="Accent" Color="#0A4AA8"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#083B87"/>
+    <SolidColorBrush x:Key="AccentBg" Color="#EDF2FA"/>
+    <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Safe" Color="#08592A"/>
+    <SolidColorBrush x:Key="SafeBg" Color="#E3F4E9"/>
+    <SolidColorBrush x:Key="Review" Color="#7A4100"/>
+    <SolidColorBrush x:Key="ReviewBg" Color="#FDF0DC"/>
+    <SolidColorBrush x:Key="Expert" Color="#9A1414"/>
+    <SolidColorBrush x:Key="ExpertBg" Color="#FCEEEE"/>
+    <SolidColorBrush x:Key="Overlay" Color="#99000000"/>
+
+    <!-- Default control templates (TreeView, selection) read these system keys. -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#DCE6F7"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#0B0F19"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#E6EAF0"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#0B0F19"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#0B0F19"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#0B0F19"/>
+</ResourceDictionary>

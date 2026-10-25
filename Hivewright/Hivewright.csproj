@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Hivewright: portable Windows registry health, cleanup, tweaks and editor. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Hivewright</AssemblyName>
+    <RootNamespace>Hivewright</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>Hivewright</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\hivewright.ico</ApplicationIcon>
+
+    <!-- Portable single-file build: one EXE, no installer, no runtime required. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF removes System.IO from implicit usings; no file here imports System.Windows.Shapes, so it is safe. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Tweak catalog is data, not code: add tweaks by editing this file. -->
+    <EmbeddedResource Include="Tweaks\tweaks.json" LogicalName="Hivewright.tweaks.json" />
+    <Resource Include="Assets\hivewright.ico" />
+    <None Remove="Assets\make-icon.ps1" />
+  </ItemGroup>
+
+</Project>
