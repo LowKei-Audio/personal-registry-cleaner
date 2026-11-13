@@ -68,12 +68,18 @@ public sealed class UndoSession
         Converters = { new JsonStringEnumConverter() },
     };
 
+    /// <summary>
+    /// Writes the manifest durably: the bytes are forced to disk (write-through + flush) BEFORE the
+    /// atomic rename, and the rename happens before the registry change it describes. A power cut or
+    /// sudden sleep therefore leaves either the previous complete manifest or the new complete one,
+    /// never a zero-filled file.
+    /// </summary>
     public void Save()
     {
         Directory.CreateDirectory(Folder);
         var tmp = Path.Combine(Folder, "manifest.json.tmp");
-        File.WriteAllText(tmp, JsonSerializer.Serialize(this, Json));
-        File.Move(tmp, Path.Combine(Folder, "manifest.json"), true); // atomic replace: crash-safe
+        DurableFile.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(this, Json));
+        File.Move(tmp, Path.Combine(Folder, "manifest.json"), true); // atomic replace
     }
 
     public static UndoSession? Load(string folder)
@@ -84,6 +90,21 @@ public sealed class UndoSession
             return File.Exists(f) ? JsonSerializer.Deserialize<UndoSession>(File.ReadAllText(f), Json) : null;
         }
         catch (Exception ex) { Log.Error($"Unreadable backup manifest in {folder}", ex); return null; }
+    }
+
+    /// <summary>True when the folder has a manifest that cannot be read (for example after a power loss).</summary>
+    public static bool IsDamaged(string folder) =>
+        File.Exists(Path.Combine(folder, "manifest.json")) && Load(folder) is null;
+}
+
+/// <summary>Writes files so their contents are on disk before the call returns.</summary>
+public static class DurableFile
+{
+    public static void WriteAllBytes(string path, byte[] data)
+    {
+        using var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough);
+        fs.Write(data, 0, data.Length);
+        fs.Flush(flushToDisk: true);
     }
 }
 

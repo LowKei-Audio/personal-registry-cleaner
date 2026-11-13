@@ -40,7 +40,13 @@ public sealed class AppSettings
 
     public void Save()
     {
-        try { File.WriteAllText(AppPaths.SettingsFile, JsonSerializer.Serialize(this, Json)); }
+        try
+        {
+            // Same durable pattern as backups: full write to a temp file, then atomic replace.
+            var tmp = AppPaths.SettingsFile + ".tmp";
+            DurableFile.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(this, Json));
+            File.Move(tmp, AppPaths.SettingsFile, true);
+        }
         catch (Exception ex) { Log.Error("Settings save failed", ex); }
     }
 }

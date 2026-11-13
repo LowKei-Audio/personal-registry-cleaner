@@ -30,6 +30,7 @@ public static class SelfTest
         Section("Path resolver", TestResolver);
         Section("ChangeSet + undo round trip", TestUndoRoundTrip);
         Section("Byte-exact subtree restore", TestTreeRestore);
+        Section("Durable backups and damaged-record detection", TestDurability);
         Section("Tweak catalog", TestTweakCatalog);
         Section("Tweak apply/revert (synthetic)", TestTweakApply);
         if (UserContext.IsAdmin)
@@ -200,6 +201,27 @@ public static class SelfTest
         var after = Snapshot(T("Tree"));
         Check(before == after, $"restored tree is byte-identical ({before.Split('\n').Length - 1} lines compared)");
         UndoService.Delete(cs.Session);
+    }
+
+    private static void TestDurability()
+    {
+        Cleanup();
+        var cs = ChangeSet.Begin("selftest-durable");
+        cs.SetValue(T("D"), "v", RawValue.FromDword(1));
+        var manifest = Path.Combine(cs.Session.Folder, "manifest.json");
+        Check(File.Exists(manifest) && !File.Exists(manifest + ".tmp"), "manifest written and temp file replaced");
+        Check(!UndoSession.IsDamaged(cs.Session.Folder), "fresh manifest reads back as valid");
+        UndoService.UndoAll(cs.Session);
+        UndoService.Delete(cs.Session);
+
+        // Simulate what a power loss left on Zombie: a manifest made only of zero bytes.
+        var fake = Path.Combine(AppPaths.BackupsDir, "00000000-selftest-damaged");
+        Directory.CreateDirectory(fake);
+        File.WriteAllBytes(Path.Combine(fake, "manifest.json"), new byte[512]);
+        Check(UndoService.FindDamaged().Contains(fake), "zero-filled manifest is reported as damaged");
+        Check(UndoService.LoadAll().All(s => s.Folder != fake), "damaged record is kept out of the normal list (no crash)");
+        Directory.Delete(fake, true);
+        Check(!Directory.Exists(fake), "damaged test record removed");
     }
 
     private static string Snapshot(RegLocation loc)

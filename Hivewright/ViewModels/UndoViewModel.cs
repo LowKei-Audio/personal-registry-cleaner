@@ -33,6 +33,25 @@ public sealed class UndoViewModel : ObservableObject
         OpenFolderCommand = new RelayCommand(() => ShellActions.OpenFolder(Selected?.Session.Folder ?? AppPaths.BackupsDir));
         DeleteCommand = new RelayCommand(DeleteSelected, () => Selected is not null);
         RefreshCommand = new RelayCommand(Refresh);
+        RemoveDamagedCommand = new RelayCommand(RemoveDamaged, () => DamagedCount > 0);
+    }
+
+    // ---- damaged backups (manifest unreadable, e.g. after a power loss) ----------------
+    private int _damaged;
+    public int DamagedCount { get => _damaged; private set { Set(ref _damaged, value); Raise(nameof(DamagedText)); } }
+    public string DamagedText => DamagedCount == 0 ? "" :
+        $"{DamagedCount} backup {(DamagedCount == 1 ? "record could" : "records could")} not be read, most likely because the PC lost power or slept while it was being saved. " +
+        "These changes cannot be undone from here. The registry itself was not damaged.";
+    public RelayCommand RemoveDamagedCommand { get; }
+
+    private void RemoveDamaged()
+    {
+        if (!Views.Dialogs.Confirm("Remove unreadable backups?",
+                "These backup records cannot be read or used for undo. Removing them only deletes the unreadable files; the registry is not changed.",
+                "Remove")) return;
+        var n = UndoService.DeleteDamaged();
+        Message = $"Removed {n} unreadable backup {(n == 1 ? "record" : "records")}.";
+        Refresh();
     }
 
     private SessionRow? _selected;
@@ -55,6 +74,7 @@ public sealed class UndoViewModel : ObservableObject
         Sessions.Clear();
         foreach (var s in UndoService.LoadAll()) Sessions.Add(new SessionRow(s));
         Selected = Sessions.FirstOrDefault(r => r.Session.Id == keep) ?? Sessions.FirstOrDefault();
+        DamagedCount = UndoService.FindDamaged().Count;
         Raise(nameof(IsEmpty));
     }
 

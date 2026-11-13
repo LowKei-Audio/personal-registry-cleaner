@@ -27,10 +27,21 @@
             </StackPanel>
         </DockPanel>
 
-        <Border Grid.Row="1" Background="{DynamicResource AccentBg}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12"
-                Visibility="{Binding Message, Converter={StaticResource Vis}}">
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
-        </Border>
+        <StackPanel Grid.Row="1">
+            <!-- Unreadable backups: explained plainly, with a one-click cleanup. -->
+            <Border Background="{DynamicResource ReviewBg}" BorderBrush="{DynamicResource Review}" BorderThickness="1" CornerRadius="8"
+                    Padding="14,10" Margin="0,0,0,12" Visibility="{Binding DamagedCount, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Remove unreadable backups" Command="{Binding RemoveDamagedCommand}" Margin="12,0,0,0"/>
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource Review}" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding DamagedText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <Border Background="{DynamicResource AccentBg}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12"
+                    Visibility="{Binding Message, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
 
         <Border Grid.Row="2" Style="{StaticResource Card}" VerticalAlignment="Top"
                 Visibility="{Binding IsEmpty, Converter={StaticResource Vis}}">

@@ -105,4 +105,17 @@ public static class UndoService
     }
 
     public static void Delete(UndoSession s) => Directory.Delete(s.Folder, true);
+
+    /// <summary>Backup folders whose manifest exists but cannot be read (they cannot be undone).</summary>
+    public static List<string> FindDamaged() =>
+        Directory.EnumerateDirectories(AppPaths.BackupsDir).Where(Core.UndoSession.IsDamaged).ToList();
+
+    /// <summary>Removes damaged backup folders. Returns how many were removed.</summary>
+    public static int DeleteDamaged()
+    {
+        int n = 0;
+        foreach (var f in FindDamaged())
+            try { Directory.Delete(f, true); n++; } catch (Exception ex) { Log.Error($"Could not remove damaged backup {f}", ex); }
+        return n;
+    }
 }
