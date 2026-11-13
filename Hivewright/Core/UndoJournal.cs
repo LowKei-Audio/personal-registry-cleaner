@@ -210,13 +210,7 @@ public sealed class ChangeSet
             RegFile = ExportRegFile(loc),
         });
 
-        Apply(1, () =>
-        {
-            using var p = RegistryService.OpenWrite(parent, create: false, privileged);
-            // RegDeleteTree with a subkey name removes that subkey and everything beneath it.
-            Native.Check(Native.RegDeleteTreeW(p.Handle, loc.Name), $"Deleting {loc.Display}");
-            if (RegistryService.Exists(loc)) p.DeleteSubKey(loc.Name, false);
-        });
+        Apply(1, () => RegistryService.DeleteTree(loc, privileged));
     }
 
     public void RenameKey(RegLocation loc, string newName, bool privileged = false, string description = "")

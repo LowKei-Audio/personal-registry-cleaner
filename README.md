@@ -3,7 +3,7 @@
 **Portable Windows registry health checker, cleaner, tweaker and editor.**
 Every change explained. Every change reversible.
 
-Hivewright is a single `Hivewright.exe` for Windows 10 and Windows 11. There is no installer and nothing to uninstall. Settings, logs and backups are stored in a `HivewrightData` folder next to the EXE, so it runs from a USB stick.
+Hivewright is a single `Hivewright.exe` for Windows 10 and Windows 11 (64-bit). There is no installer and nothing to uninstall, and the target PC needs no .NET or SDK: the runtime is built into the EXE. Settings, logs and backups are stored in a `HivewrightData` folder next to the EXE, so it runs from a USB stick.
 
 ---
 
@@ -21,7 +21,8 @@ Hivewright is a single `Hivewright.exe` for Windows 10 and Windows 11. There is 
 ## How it stays safe
 
 - **Backup before every write.** Values are saved byte-for-byte (any registry type). Deleted keys are captured as a full subtree plus a human-readable `.reg` export.
-- **Crash-safe journal.** The backup manifest is saved after each individual change, so even an interrupted clean can be undone.
+- **Crash-safe journal.** The backup manifest is saved after each individual change and forced onto the disk before the registry is touched, so even a clean interrupted by a power cut can be undone.
+- **Damaged records are shown, not hidden.** If a backup record cannot be read (for example after a power loss from an older version), the Undo Center says so and offers one-click removal.
 - **Honest scanning.** An entry is only reported when it can be proven stale: a fully qualified path on a present, local drive that is missing in both the 64-bit and 32-bit file system views. Network paths, unplugged drives, bare program names and script-host arguments are never flagged.
 - **Risk tiers.** *Safe* (selected by default), *Review* (check first), *Expert* (COM classes; Advanced mode only and off by default).
 - **Windows Installer products are never touched** by the leftover-program check.
@@ -90,7 +91,7 @@ Light and dark appearance follow your Windows setting automatically.
 
 ## Building from source
 
-Requires the .NET 8 SDK or later on Windows.
+Requires the .NET 10 SDK on Windows (only to build; running the EXE needs nothing installed).
 
 ```powershell
 cd Hivewright
@@ -133,9 +134,17 @@ HivewrightData/
   Backups/<session>/     manifest.json (authoritative backup) + .reg exports of deleted keys
 ```
 
+## Version history
+
+| Version | Changes |
+|---|---|
+| 1.0.1 | Moved to .NET 10 (.NET 8 support ended Nov 10, 2026). Backups and settings are written through to disk before any change. Undo Center reports unreadable backups. Fixed: deleting a protected (locked) key now works in Advanced mode. When Windows itself refuses to load a hive file, Hivewright now says so plainly. |
+| 1.0.0 | First release. |
+
 ## Known limits
 
 - Undo restores values, keys and data exactly. It does not restore custom permissions of a deleted key (the key comes back with normal inherited permissions).
 - In the 32-bit view, protected-key edits map `HKLM\SOFTWARE` and common `HKCR` class paths to `WOW6432Node` by hand, because Windows ignores the view flag for backup/restore access.
 - Windows may skip restore points (once per 24 hours, or when System Protection is off). Hivewright's own backups protect every change either way.
 - The single-file EXE is not code-signed, so SmartScreen may warn on first run.
+- Some PCs refuse to load hive files at all (Windows' own `reg load` fails the same way). Hivewright detects this and explains it; it cannot work around a Windows restriction.

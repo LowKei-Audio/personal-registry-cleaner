@@ -342,7 +342,16 @@ public static class SelfTest
             Native.Check(Native.RegSaveKeyExW(k.Handle, file, IntPtr.Zero, 2 /* REG_LATEST_FORMAT */), "RegSaveKeyEx");
         Check(File.Exists(file), "hive file saved");
 
-        var loc = OfflineHiveService.Load(file, "SelfTest");
+        RegLocation loc;
+        try { loc = OfflineHiveService.Load(file, "SelfTest"); }
+        catch (InvalidOperationException ex) when (!OfflineHiveService.WindowsCanLoad(file))
+        {
+            // Windows' own reg.exe refuses the same file: an environment restriction, not a Hivewright defect.
+            Line($"  SKIP  hive load blocked by Windows on this PC (reg.exe refuses it too): {ex.Message}");
+            Check(ex.Message.Contains("Windows restriction"), "blocked load is explained to the user in plain words");
+            try { File.Delete(file); } catch { /* ignore */ }
+            return;
+        }
         Check(RegistryService.ReadRaw(loc, "marker")?.AsString() == "from-file", $"hive loaded at {loc.Display} and readable");
         Check(OfflineHiveService.IsOfflineRoot(loc), "loaded hive is tracked");
         OfflineHiveService.Unload(loc.SubKey);

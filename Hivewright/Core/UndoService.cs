@@ -58,11 +58,8 @@ public static class UndoService
             }
             case UndoKind.KeyCreated:
             {
-                var parent = op.Location.Parent;
-                if (parent is null || !RegistryService.Exists(op.Location)) break;
-                using var p = RegistryService.OpenWrite(parent, create: false, CanPrivilege);
-                Native.Check(Native.RegDeleteTreeW(p.Handle, op.Location.Name), $"Removing {op.Location.Display}");
-                if (RegistryService.Exists(op.Location)) p.DeleteSubKey(op.Location.Name, false);
+                if (op.Location.Parent is null || !RegistryService.Exists(op.Location)) break;
+                RegistryService.DeleteTree(op.Location, CanPrivilege);
                 break;
             }
             case UndoKind.KeyDeleted:

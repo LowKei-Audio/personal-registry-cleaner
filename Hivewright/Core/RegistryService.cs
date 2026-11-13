@@ -129,6 +129,47 @@ public static class RegistryService
         return rc == 0 ? RegistryKey.FromHandle(h, RegistryView.Registry64) : null;
     }
 
+    /// <summary>
+    /// Deletes a key and its whole subtree. Tries the normal way first; if Windows denies access and
+    /// <paramref name="privileged"/> is allowed, deletes bottom-up with backup/restore-semantics handles,
+    /// which carry DELETE access regardless of the keys' permissions. (RegDeleteTree cannot do this: it
+    /// reopens every subkey with normal access checks.)
+    /// </summary>
+    public static void DeleteTree(RegLocation loc, bool privileged)
+    {
+        var parent = loc.Parent ?? throw new InvalidOperationException("A root hive cannot be deleted.");
+        try
+        {
+            using var p = OpenWrite(parent, create: false, privileged: false);
+            Native.Check(Native.RegDeleteTreeW(p.Handle, loc.Name), $"Deleting {loc.Display}");
+            if (Exists(loc)) p.DeleteSubKey(loc.Name, false);
+            return;
+        }
+        catch (Exception e) when (privileged && UserContext.IsAdmin && IsAccessDenied(e))
+        {
+            Log.Info($"Normal delete of {loc.Display} denied; deleting with backup/restore privileges");
+        }
+        using var k = OpenPrivileged(loc, create: false);
+        DeletePrivilegedHandle(k);
+    }
+
+    private static void DeletePrivilegedHandle(RegistryKey key)
+    {
+        foreach (var name in SafeSubKeyNames(key))
+        {
+            using var child = OpenChildPrivileged(key, name)
+                              ?? throw new UnauthorizedAccessException($"Could not open subkey '{name}' for deletion.");
+            DeletePrivilegedHandle(child);
+        }
+        var status = Native.NtDeleteKey(key.Handle);
+        if (status != 0) throw new UnauthorizedAccessException($"Windows refused to delete the key (NTSTATUS 0x{status:X8}).");
+    }
+
+    /// <summary>Access-denied in any of the forms .NET and Win32 report it.</summary>
+    public static bool IsAccessDenied(Exception e) =>
+        e is UnauthorizedAccessException or SecurityException
+        || e is System.ComponentModel.Win32Exception { NativeErrorCode: 5 };
+
     public static void EnsurePrivileges()
     {
         if (_privilegesEnabled) return;

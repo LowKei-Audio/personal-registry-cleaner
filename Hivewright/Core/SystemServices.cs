@@ -65,10 +65,42 @@ public static class OfflineHiveService
         int n = 2;
         while (RegistryService.Exists(new RegLocation(RegRoot.HKLM, keyName))) keyName = $"{Prefix}{clean}{n++}";
 
-        Native.Check(Native.RegLoadKeyW(Native.HKEY_LOCAL_MACHINE, keyName, file), $"Loading hive file {file}");
+        var rc = Native.RegLoadKeyW(Native.HKEY_LOCAL_MACHINE, keyName, file);
+        if (rc != Native.ERROR_SUCCESS)
+        {
+            // Tell apart "this file is bad" from "Windows on this PC refuses hive loads at all":
+            // if Windows' own reg.exe cannot load the same file either, say so plainly.
+            if (WindowsCanLoad(file)) Native.Check(rc, $"Loading hive file {file}");
+            throw new InvalidOperationException(
+                "Windows on this PC refused to load the hive file, and its own \"reg load\" command refuses it too. " +
+                "This is a Windows restriction on this PC, not a problem with the file or with Hivewright. " +
+                $"(Windows error {rc}: {new System.ComponentModel.Win32Exception(rc).Message})");
+        }
         Loaded.Add(keyName);
         Log.Info($"Loaded offline hive {file} at HKLM\\{keyName}");
         return new RegLocation(RegRoot.HKLM, keyName);
+    }
+
+    /// <summary>Asks Windows' own reg.exe to load (and immediately unload) the file. True if it can.</summary>
+    public static bool WindowsCanLoad(string file)
+    {
+        const string probe = @"HKLM\HW_ProbeLoad";
+        bool Run(string args)
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo("reg.exe", args)
+            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+            using var p = System.Diagnostics.Process.Start(psi)!;
+            p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd();
+            p.WaitForExit(30_000);
+            return p.ExitCode == 0;
+        }
+        try
+        {
+            if (!Run($"load {probe} \"{file}\"")) return false;
+            Run($"unload {probe}");
+            return true;
+        }
+        catch (Exception ex) { Log.Error("reg.exe probe failed", ex); return true; } // unknown: report the real error
     }
 
     /// <summary>Unloads a hive. All open handles beneath it must be closed first.</summary>

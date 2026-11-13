@@ -36,6 +36,10 @@ internal static class Native
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
     public static extern int RegDeleteTreeW(SafeRegistryHandle hKey, string? lpSubKey);
 
+    /// <summary>Deletes the key behind an open handle (needs DELETE access, which a backup-semantics handle has).</summary>
+    [DllImport("ntdll.dll")]
+    public static extern int NtDeleteKey(SafeRegistryHandle keyHandle);
+
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
     public static extern int RegLoadKeyW(IntPtr hKey, string lpSubKey, string lpFile);
 
