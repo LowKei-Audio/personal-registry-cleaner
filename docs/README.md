@@ -14,7 +14,7 @@ Hivewright is a single `Hivewright.exe` for Windows 10 and Windows 11 (64-bit). 
 | **Scan** | One-click, read-only scan. Ends with a **Health Synopsis**: score, grade, plain-English verdict, counts by risk, per-category breakdown and system facts. |
 | **Clean prompt** | At the end of each scan: *"Clean N safe items now?"* with **Clean safe items**, **Review first** or **Not now**. |
 | **Clean** | Separate page to review every finding by category and risk, filter, select and clean. Review and Expert items are never pre-selected. |
-| **Tweaks** | 30 one-click switches plus 10 custom-value hacks (you type the value; it is validated before anything is written). |
+| **Tweaks** | 157 tweaks in 12 collapsible categories: 128 one-click switches and 29 custom-value tweaks (you type the value; it is validated before anything is written). A **Common** view shows the 54 most useful; **All** shows everything. |
 | **Registry Editor** | Large modal opened from the sidebar (or Ctrl+E): browse, search, create, edit, rename, delete, export, bookmarks, 64/32-bit views. |
 | **Undo Center** | Every change, grouped by session. Undo a whole session or one change. |
 
@@ -60,13 +60,46 @@ The score is 100 minus diminishing-returns deductions. The first leftovers in ea
 
 ## Tweaks
 
-**Switches (30):** show file extensions, show hidden files, show protected system files, open Explorer to This PC, hide recent/frequent items, full path in title bar, left-aligned taskbar (Win 11), "End task" on taskbar (Win 11 23H2+), seconds in the clock, hide Task View button, no web results in Start search, no Start suggestions, Copilot sidebar off, Widgets / News and interests off, classic right-click menu (Win 11), "Take ownership" menu, "Open PowerShell here (Admin)" menu, advertising ID off, diagnostic data limited to Required, no lock screen tips, no tailored experiences, activity history off, Fast Startup off, long paths on, detailed startup/shutdown messages, Num Lock on at startup, no Sticky Keys pop-up, no background game recording, no automatic restart while signed in, no startup app delay.
+The catalog holds **157 tweaks**: the original 40, two UAC tweaks, and 115 added from the *150 Windows Registry Hacks* guide (each of those cards says which hack number it came from).
 
-**Custom values (10):** menu open delay, mouse hover time, service shutdown timeout, app shutdown and hang timeouts, registered owner and organization, PC support information, background CPU reserve for media, network throttling index, taskbar preview delay, wallpaper image quality.
+| Category | Tweaks | In Common view |
+|---|---|---|
+| File Explorer | 13 | 9 |
+| Taskbar, Start and Desktop | 18 | 11 |
+| Right-click menu | 3 | 3 |
+| Performance | 15 | 10 |
+| System | 6 | 6 |
+| Networking | 15 | 0 |
+| Security | 15 | 1 |
+| Sign-in and UAC | 14 | 6 |
+| Privacy | 15 | 6 |
+| Windows Update | 13 | 1 |
+| Remote Desktop | 14 | 0 |
+| Troubleshooting | 16 | 1 |
 
-Each card shows whether it needs an **Explorer restart**, **sign out** or **restart**, and **Show registry keys** reveals exactly what it writes. Tweaks that need a restart say so before they are applied. Hivewright never restarts the PC on its own; the banner offers *Restart Explorer*, *Sign out* or *Restart now* (with a confirmation).
+**How the page works**
 
-Tweaks live in `Tweaks/tweaks.json`. Adding or correcting one is a data change, not a code change. Each entry declares `on`/`off` (or `apply`/`reset`) operations, a restart requirement and optional `minBuild` / `skipBuilds` gating.
+- **Common** (the default) shows the 54 most useful tweaks with every category open. **All**, **Switches** and **Custom values** show the full lists with categories folded; click a category name, or use **Expand all** / **Collapse all**.
+- **Search always covers every tweak**, whatever view is selected. It matches names, descriptions, details and registry paths.
+- Each card shows whether it needs an **Explorer restart**, **sign out** or **restart**, plus a **Medium risk** or **High risk** badge where it applies.
+- **Details and registry keys** shows when the tweak is useful, any notes, and exactly what it writes or deletes.
+- **Edition-gated tweaks** (Group Policy settings that Windows Home ignores) are hidden on editions that do not honor them. Untick *Hide tweaks not available on this PC* to see them with an explanation.
+- **Confirm first.** High-risk tweaks, and a few others that can lock you out or break hardware or older devices, show a specific warning before they are turned on. Tweaks that need a restart say so before they are applied. Hivewright never restarts the PC on its own; the banner offers *Restart Explorer*, *Sign out* or *Restart now* (with a confirmation).
+- **Units you can read.** Custom values are typed in minutes, seconds or MB where that is clearer; Hivewright converts them to the milliseconds, seconds or KB the registry expects, and shows them back in the same units.
+
+**Tweaks that ask for confirmation:** turn off UAC completely, allow insecure guest logons, NTLMv2 only, LSA protection, Credential Guard, remote admin with local accounts, block USB storage, read-only USB storage, disable TLS 1.0/1.1, and force a crash from the keyboard.
+
+**Hacks from the guide that were not added, and why:**
+
+| Hack | Reason |
+|---|---|
+| #037, #084, #088 | Same result as a tweak already in the catalog |
+| #098 | Conflicts with the existing *No UAC prompts for administrators* tweak |
+| #105 Automatic sign-in | Stores your password in plain text in the registry. Use Microsoft's Sysinternals *Autologon*, which encrypts it |
+| #106 Block Microsoft accounts | Can lock you out of a PC signed in with a Microsoft account |
+| #120 Point updates at a WSUS server | Breaks Windows Update on a home PC with no WSUS server |
+
+Tweaks live in `Tweaks/tweaks.json`. Adding or correcting one is a data change, not a code change. Each entry declares `on`/`off` (or `apply`/`reset`) operations, a restart requirement, a risk level, and optional `minBuild` / `skipBuilds` / `minEdition` gating, `common`, `confirm` text and per-variable `scale` for unit conversion.
 
 ## Registry Editor shortcuts
 
@@ -138,6 +171,7 @@ HivewrightData/
 
 | Version | Changes |
 |---|---|
+| 1.1.0 | 115 tweaks added from the *150 Windows Registry Hacks* guide (157 in total). Two UAC tweaks: no prompts for administrators, and turn UAC off completely. Tweaks page: collapsible categories, Common/All views, search across every tweak, risk badges, details, confirmation for risky tweaks, edition gating (Home / Pro / Enterprise), friendly units for custom values, hex values accepted. |
 | 1.0.1 | Moved to .NET 10 (.NET 8 support ended Nov 10, 2026). Backups and settings are written through to disk before any change. Undo Center reports unreadable backups. Fixed: deleting a protected (locked) key now works in Advanced mode. When Windows itself refuses to load a hive file, Hivewright now says so plainly. |
 | 1.0.0 | First release. |
 
@@ -147,4 +181,5 @@ HivewrightData/
 - In the 32-bit view, protected-key edits map `HKLM\SOFTWARE` and common `HKCR` class paths to `WOW6432Node` by hand, because Windows ignores the view flag for backup/restore access.
 - Windows may skip restore points (once per 24 hours, or when System Protection is off). Hivewright's own backups protect every change either way.
 - The single-file EXE is not code-signed, so SmartScreen may warn on first run.
+- Edition gating reads `EditionID`. Group Policy tweaks are hidden on Windows Home because Home ignores those policy keys.
 - Some PCs refuse to load hive files at all (Windows' own `reg load` fails the same way). Hivewright detects this and explains it; it cannot work around a Windows restriction.
