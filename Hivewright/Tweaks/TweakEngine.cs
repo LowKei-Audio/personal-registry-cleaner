@@ -36,8 +36,20 @@ public sealed class TweakVariable
     [JsonPropertyName("default")] public string Default { get; set; } = "";
     [JsonPropertyName("unit")] public string? Unit { get; set; }
     [JsonPropertyName("hint")] public string? Hint { get; set; }
+    /// <summary>The typed number is multiplied by this before it is written (e.g. minutes -> ms = 60000).</summary>
+    [JsonPropertyName("scale")] public long Scale { get; set; } = 1;
 
     public bool IsInt => Type == "int";
+
+    /// <summary>Text to write for the user's input (scaled for numbers).</summary>
+    public string ToStored(string input) =>
+        IsInt && Scale > 1 && long.TryParse(input.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)
+            ? (n * Scale).ToString(CultureInfo.InvariantCulture) : input.Trim();
+
+    /// <summary>Text to show for a stored number (unscaled; stays raw if it is not a whole multiple).</summary>
+    public string FromStored(ulong stored) =>
+        Scale > 1 && stored % (ulong)Scale == 0 ? (stored / (ulong)Scale).ToString(CultureInfo.InvariantCulture)
+                                               : stored.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>Returns an error message, or null when the input is valid.</summary>
     public string? Validate(string input)
@@ -65,6 +77,18 @@ public sealed class TweakDefinition
     [JsonPropertyName("minBuild")] public int MinBuild { get; set; }
     [JsonPropertyName("maxBuild")] public int MaxBuild { get; set; }
     [JsonPropertyName("skipBuilds")] public int[]? SkipBuilds { get; set; }
+    /// <summary>"pro" or "enterprise": editions below it ignore this setting, so it is hidden there.</summary>
+    [JsonPropertyName("minEdition")] public string? MinEdition { get; set; }
+    /// <summary>low | medium | high. High-risk tweaks always ask before turning on.</summary>
+    [JsonPropertyName("risk")] public string Risk { get; set; } = "low";
+    /// <summary>Shown in the default "Common" view.</summary>
+    [JsonPropertyName("common")] public bool Common { get; set; }
+    /// <summary>When it helps and what to watch out for (shown under "Details").</summary>
+    [JsonPropertyName("details")] public string? Details { get; set; }
+    /// <summary>Where the tweak came from (e.g. "PDF #052"), for traceability.</summary>
+    [JsonPropertyName("source")] public string? Source { get; set; }
+    /// <summary>Optional warning shown, and confirmed, before turning a risky tweak ON.</summary>
+    [JsonPropertyName("confirm")] public string? Confirm { get; set; }
     [JsonPropertyName("on")] public List<TweakOp> On { get; set; } = new();
     [JsonPropertyName("off")] public List<TweakOp> Off { get; set; } = new();
     [JsonPropertyName("variables")] public List<TweakVariable> Variables { get; set; } = new();
@@ -81,9 +105,28 @@ public sealed class TweakDefinition
         _ => RestartNeed.None,
     };
 
-    public bool IsSupported(int build) =>
+    public bool IsHighRisk => Risk == "high";
+
+    /// <summary>The warning to confirm before turning this on, if any (high risk always has one).</summary>
+    public string? ConfirmText => Confirm ?? (IsHighRisk
+        ? $"\"{Name}\" is marked high risk: it can weaken security or stop some software or devices from working. Every change is backed up and can be undone from the Undo Center."
+        : null);
+
+    public bool IsSupported(int build) => IsSupported(build, WinVersion.EditionTier);
+
+    public bool IsSupported(int build, int editionTier) =>
         build >= MinBuild && (MaxBuild == 0 || build <= MaxBuild)
-        && !(SkipBuilds is { Length: 2 } s && build >= s[0] && build <= s[1]);
+        && !(SkipBuilds is { Length: 2 } s && build >= s[0] && build <= s[1])
+        && editionTier >= MinEditionTier;
+
+    public int MinEditionTier => MinEdition switch { "pro" => 1, "enterprise" => 2, _ => 0 };
+
+    public string? EditionNote => MinEdition switch
+    {
+        "pro" => "Pro, Enterprise and Education only",
+        "enterprise" => "Enterprise and Education only",
+        _ => null,
+    };
 
     public bool TouchesMachine => On.Concat(Off).Concat(Apply).Concat(Reset).Any(o => o.Root is "HKLM" or "HKU");
 }
@@ -91,16 +134,27 @@ public sealed class TweakDefinition
 /// <summary>Loads the tweak catalog and reads/applies tweak state through backed-up ChangeSets.</summary>
 public static class TweakEngine
 {
-    private sealed class Catalog { [JsonPropertyName("tweaks")] public List<TweakDefinition> Tweaks { get; set; } = new(); }
-
-    public static IReadOnlyList<TweakDefinition> LoadCatalog()
+    private sealed class Catalog
     {
+        [JsonPropertyName("tweaks")] public List<TweakDefinition> Tweaks { get; set; } = new();
+        [JsonPropertyName("categoryOrder")] public List<string> CategoryOrder { get; set; } = new();
+    }
+
+    private static Catalog? _catalog;
+
+    private static Catalog Load()
+    {
+        if (_catalog is not null) return _catalog;
         using var s = typeof(TweakEngine).Assembly.GetManifestResourceStream("Hivewright.tweaks.json")
                       ?? throw new InvalidOperationException("Tweak catalog resource is missing.");
-        var cat = JsonSerializer.Deserialize<Catalog>(s, new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip })
-                  ?? new Catalog();
-        return cat.Tweaks;
+        return _catalog = JsonSerializer.Deserialize<Catalog>(s, new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip })
+                          ?? new Catalog();
     }
+
+    public static IReadOnlyList<TweakDefinition> LoadCatalog() => Load().Tweaks;
+
+    /// <summary>Display order of categories (unknown categories sort last, alphabetically).</summary>
+    public static IReadOnlyList<string> CategoryOrder => Load().CategoryOrder;
 
     /// <summary>True when the current registry state matches every "on" operation.</summary>
     public static bool IsOn(TweakDefinition t) => t.On.Count > 0 && t.On.All(Matches);
@@ -128,7 +182,14 @@ public static class TweakEngine
             var id = op.Value[1..^1];
             var raw = RegistryService.ReadRaw(op.Location, op.Name ?? "");
             if (raw is null) continue;
-            result[id] = raw.IsNumber ? raw.AsNumber().ToString(CultureInfo.InvariantCulture) : raw.IsString ? raw.AsString() : result[id];
+            var variable = t.Variables.FirstOrDefault(v => v.Id == id);
+            if (raw.IsNumber) result[id] = variable?.FromStored(raw.AsNumber()) ?? raw.AsNumber().ToString(CultureInfo.InvariantCulture);
+            else if (raw.IsString)
+            {
+                // Some numeric settings are stored as strings (e.g. CachedLogonsCount); unscale those too.
+                var str = raw.AsString();
+                result[id] = variable is { IsInt: true } && ulong.TryParse(str, out var n) ? variable.FromStored(n) : str;
+            }
         }
         return result;
     }
@@ -139,7 +200,9 @@ public static class TweakEngine
     {
         foreach (var v in t.Variables)
             if (v.Validate(values.GetValueOrDefault(v.Id, "")) is { } err) throw new ArgumentException(err);
-        Run(t.Apply, values, cs, t.Name);
+        // Convert what the user typed into what the registry stores (e.g. minutes -> milliseconds).
+        var stored = t.Variables.ToDictionary(v => v.Id, v => v.ToStored(values.GetValueOrDefault(v.Id, "")));
+        Run(t.Apply, stored, cs, t.Name);
     }
 
     public static void ResetValues(TweakDefinition t, ChangeSet cs) => Run(t.Reset, null, cs, t.Name);
@@ -172,10 +235,19 @@ public static class TweakEngine
 
     public static RawValue Encode(TweakOp op, string text) => op.Type switch
     {
-        "dword" => RawValue.FromDword(uint.Parse(text, CultureInfo.InvariantCulture)),
-        "qword" => RawValue.FromQword(ulong.Parse(text, CultureInfo.InvariantCulture)),
+        "dword" => RawValue.FromDword(checked((uint)ParseNumber(text))),
+        "qword" => RawValue.FromQword(ParseNumber(text)),
         "expand" => RawValue.FromString(text, RawValue.EXPAND_SZ),
         "multi" => RawValue.FromMulti(text.Split('|')),
         _ => RawValue.FromString(text),
     };
+
+    /// <summary>Decimal, or hexadecimal with a 0x prefix (e.g. 0x80000001).</summary>
+    private static ulong ParseNumber(string text)
+    {
+        text = text.Trim();
+        return text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? ulong.Parse(text[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture)
+            : ulong.Parse(text, CultureInfo.InvariantCulture);
+    }
 }

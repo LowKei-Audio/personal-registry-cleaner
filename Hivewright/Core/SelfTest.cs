@@ -243,9 +243,36 @@ public static class SelfTest
     private static void TestTweakCatalog()
     {
         var all = TweakEngine.LoadCatalog();
-        Check(all.Count(t => t.IsToggle) == 30, $"30 toggle tweaks ({all.Count(t => t.IsToggle)})");
-        Check(all.Count(t => !t.IsToggle) == 10, $"10 custom-value tweaks ({all.Count(t => !t.IsToggle)})");
+        // 30 + 10 original tweaks, 2 UAC tweaks, 115 added from the 150 Windows Registry Hacks guide.
+        Check(all.Count == 157, $"157 tweaks in the catalog ({all.Count})");
+        Check(all.Count(t => t.IsToggle) == 128, $"128 switches ({all.Count(t => t.IsToggle)})");
+        Check(all.Count(t => !t.IsToggle) == 29, $"29 custom-value tweaks ({all.Count(t => !t.IsToggle)})");
+        Check(all.Count(t => t.Common) == 54, $"54 tweaks in the Common view ({all.Count(t => t.Common)})");
         Check(all.Select(t => t.Id).Distinct().Count() == all.Count, "tweak ids are unique");
+        var order = TweakEngine.CategoryOrder;
+        Check(all.All(t => order.Contains(t.Category)), "every tweak's category is in categoryOrder");
+        Check(all.All(t => t.Risk is "low" or "medium" or "high"), "every risk is low, medium or high");
+        Check(all.Where(t => t.IsHighRisk).All(t => t.ConfirmText != null), "every high-risk tweak asks for confirmation");
+        Check(all.All(t => t.MinEdition is null or "pro" or "enterprise"), "every minEdition is pro or enterprise");
+        var uac = all.FirstOrDefault(t => t.Id == "uac-off");
+        Check(uac is { IsHighRisk: true, ConfirmText: not null, RestartNeed: RestartNeed.Restart }, "UAC off is high risk, confirms and needs a restart");
+        Check(all.Any(t => t.Id == "uac-no-prompts"), "UAC no-prompts tweak present");
+
+        // Every {variable} used by an apply op is declared, and every declared variable is used.
+        int unref = 0;
+        foreach (var t in all.Where(t => !t.IsToggle))
+        {
+            var text = string.Join(" ", t.Apply.Select(o => o.Value ?? ""));
+            foreach (var v in t.Variables) if (!text.Contains("{" + v.Id + "}")) { unref++; Line($"  unused variable: {t.Id}.{v.Id}"); }
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"\{(\w+)\}"))
+                if (t.Variables.All(v => v.Id != m.Groups[1].Value)) { unref++; Line($"  undeclared variable: {t.Id}.{m.Groups[1].Value}"); }
+        }
+        Check(unref == 0, "tweak variables and apply ops match");
+
+        // Unit scaling: minutes typed by the user are stored as milliseconds and read back as minutes.
+        var minutes = new TweakVariable { Id = "m", Label = "m", Type = "int", Min = 1, Max = 60, Scale = 60000 };
+        Check(minutes.ToStored("5") == "300000" && minutes.FromStored(300000) == "5", "scaled value stored and read back");
+        Check(TweakEngine.Encode(new TweakOp { Type = "dword" }, "0x10").AsNumber() == 16, "hex dword value encodes");
         int bad = 0;
         foreach (var t in all)
         {
@@ -268,7 +295,7 @@ public static class SelfTest
 
     private static string Fill(TweakDefinition t, string s)
     {
-        foreach (var v in t.Variables) s = s.Replace("{" + v.Id + "}", v.IsInt ? v.Min.ToString() : "x");
+        foreach (var v in t.Variables) s = s.Replace("{" + v.Id + "}", v.IsInt ? v.ToStored(v.Min.ToString()) : "x");
         return s;
     }
 

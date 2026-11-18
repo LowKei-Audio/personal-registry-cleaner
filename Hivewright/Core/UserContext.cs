@@ -100,6 +100,27 @@ public static class WinVersion
     public static bool IsWindows11 => Build >= 22000;
     public static string Display { get; } = Describe();
 
+    /// <summary>Windows edition id, e.g. Core (Home), Professional, Enterprise, Education.</summary>
+    public static string EditionId { get; } = ReadEditionId();
+
+    /// <summary>0 = Home, 1 = Pro (and Pro for Workstations/Education), 2 = Enterprise or Education.</summary>
+    public static int EditionTier { get; } = TierOf(EditionId);
+
+    public static int TierOf(string editionId)
+    {
+        var e = editionId.ToLowerInvariant();
+        if (e.StartsWith("enterprise") || e.StartsWith("iotenterprise") || e is "education" or "server"
+            || e.StartsWith("serverstandard") || e.StartsWith("serverdatacenter")) return 2;
+        if (e.StartsWith("professional") || e.StartsWith("pro")) return 1;
+        return 0; // Core, CoreSingleLanguage, CoreCountrySpecific (Home) and anything unknown
+    }
+
+    private static string ReadEditionId()
+    {
+        using var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+        return k?.GetValue("EditionID") as string ?? "";
+    }
+
     private static string Describe()
     {
         using var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
